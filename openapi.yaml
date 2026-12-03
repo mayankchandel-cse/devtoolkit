@@ -1,0 +1,468 @@
+openapi: 3.0.3
+info:
+  title: DevToolkit API
+  version: 1.0.0
+  description: |
+    Quotes, jokes, tech facts, text tools and random test data for developers.
+    One API key unlocks 19 endpoints: programming/motivational quotes, jokes,
+    tech facts, secure password and UUID generators, hashing, Base64, lorem
+    ipsum, slug/case converters, colour conversion, text analysis (word count,
+    readability, sentiment) and random test data (users, numbers, dice).
+    No database, no external dependencies — fast, stateless responses.
+  contact:
+    name: Mayank Chandel
+    url: https://github.com/mayankchandel-cse
+servers:
+  - url: https://REPLACE-WITH-DEPLOYED-BASE-URL
+    description: Production (set after deploying to Vercel/Netlify free tier)
+  - url: http://127.0.0.1:5001
+    description: Local development
+security:
+  - ApiKeyAuth: []
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          description: Endpoint result (shape varies per endpoint)
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+paths:
+  /v1:
+    get:
+      summary: API index
+      operationId: index
+      security: []
+      responses:
+        '200':
+          description: Endpoint list and auth info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/health:
+    get:
+      summary: Health check
+      operationId: health
+      security: []
+      responses:
+        '200':
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/quotes/random:
+    get:
+      summary: Random quote
+      operationId: randomQuote
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [programming, motivation, general]
+      responses:
+        '200':
+          description: A random quote
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/quotes:
+    get:
+      summary: List quotes
+      operationId: listQuotes
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [programming, motivation, general]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 5
+            minimum: 1
+            maximum: 20
+      responses:
+        '200':
+          description: Quotes list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/jokes/random:
+    get:
+      summary: Random joke
+      operationId: randomJoke
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [programming, general]
+      responses:
+        '200':
+          description: A random joke
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/jokes:
+    get:
+      summary: List jokes
+      operationId: listJokes
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 5
+            minimum: 1
+            maximum: 20
+      responses:
+        '200':
+          description: Jokes list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/facts/random:
+    get:
+      summary: Random tech fact
+      operationId: randomFact
+      responses:
+        '200':
+          description: A random fact
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/facts:
+    get:
+      summary: List tech facts
+      operationId: listFacts
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 5
+            minimum: 1
+            maximum: 20
+      responses:
+        '200':
+          description: Facts list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/password:
+    get:
+      summary: Generate a secure password
+      operationId: genPassword
+      parameters:
+        - name: length
+          in: query
+          schema:
+            type: integer
+            default: 16
+            minimum: 4
+            maximum: 128
+        - name: uppercase
+          in: query
+          schema:
+            type: boolean
+            default: true
+        - name: digits
+          in: query
+          schema:
+            type: boolean
+            default: true
+        - name: symbols
+          in: query
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: Generated password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/uuid:
+    get:
+      summary: Generate UUID v4
+      operationId: genUuid
+      parameters:
+        - name: count
+          in: query
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+            maximum: 20
+      responses:
+        '200':
+          description: UUID(s)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/hash:
+    get:
+      summary: Hash text
+      operationId: hashText
+      parameters:
+        - name: text
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: algorithm
+          in: query
+          schema:
+            type: string
+            enum: [md5, sha1, sha256, sha512]
+            default: sha256
+      responses:
+        '200':
+          description: Hash digest
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/base64:
+    get:
+      summary: Base64 encode / decode
+      operationId: base64Tool
+      parameters:
+        - name: action
+          in: query
+          schema:
+            type: string
+            enum: [encode, decode]
+            default: encode
+        - name: text
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Encoded / decoded text
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/lorem:
+    get:
+      summary: Lorem ipsum text
+      operationId: lorem
+      parameters:
+        - name: paragraphs
+          in: query
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+            maximum: 10
+        - name: words
+          in: query
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+            maximum: 500
+      responses:
+        '200':
+          description: Lorem ipsum paragraphs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/slugify:
+    get:
+      summary: Make a URL slug
+      operationId: slugify
+      parameters:
+        - name: text
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Slug
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/case:
+    get:
+      summary: Convert text case
+      operationId: caseConvert
+      parameters:
+        - name: text
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: style
+          in: query
+          schema:
+            type: string
+            enum: [camel, pascal, snake, kebab, upper, lower, title, constant]
+            default: camel
+      responses:
+        '200':
+          description: Converted text
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/color:
+    get:
+      summary: Convert colours HEX / RGB / HSL
+      operationId: colorConvert
+      parameters:
+        - name: hex
+          in: query
+          schema:
+            type: string
+            example: FF5733
+        - name: rgb
+          in: query
+          schema:
+            type: string
+            example: 255,87,51
+      responses:
+        '200':
+          description: Colour in all formats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/random-user:
+    get:
+      summary: Random fake user
+      operationId: randomUser
+      parameters:
+        - name: count
+          in: query
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+            maximum: 10
+      responses:
+        '200':
+          description: Fake user data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/random-number:
+    get:
+      summary: Random integers
+      operationId: randomNumber
+      parameters:
+        - name: min
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: max
+          in: query
+          schema:
+            type: integer
+            default: 100
+        - name: count
+          in: query
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+            maximum: 50
+      responses:
+        '200':
+          description: Random number(s)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/dice:
+    get:
+      summary: Roll dice
+      operationId: dice
+      parameters:
+        - name: sides
+          in: query
+          schema:
+            type: integer
+            default: 6
+            minimum: 2
+            maximum: 100
+        - name: count
+          in: query
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+            maximum: 20
+      responses:
+        '200':
+          description: Dice rolls
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/coinflip:
+    get:
+      summary: Flip a coin
+      operationId: coinflip
+      responses:
+        '200':
+          description: heads or tails
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /v1/tools/text/analyze:
+    post:
+      summary: Analyse text
+      operationId: analyzeText
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+                  example: I love building great software!
+      responses:
+        '200':
+          description: Word/char counts, reading time, Flesch score, sentiment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
